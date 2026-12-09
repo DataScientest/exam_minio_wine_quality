@@ -19,4 +19,5 @@ services:
         - MINIO_SECRET_KEY=minioadmin
         - MINIO_DATA_BUCKET=dvc-storage
         - MINIO_MLFLOW_BUCKET=mlflow-artifacts
-        - MLFLOW_TRACKING_URI="http://mlflow:5000"
+        - MLFLOW_TRACKING_URI=http://mlflow:5000
+        - MLFLOW_HTTP_REQUEST_MAX_RETRIES=2
