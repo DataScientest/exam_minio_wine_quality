@@ -2,21 +2,62 @@
 
 Welcome to the MinIO exam!
 
-Here, we'll ask you to configure and implement various stages of an MLOps exosystem. 
+We will now ask you to configure and implement different stages of an MLOps ecosystem.
 
-The primary goal of this project is to orchestrate Docker containers, specifically one for DVC, one for MinIO, and one for MLflow, and to automate the entire process.
+The main goal of this project is to orchestrate Docker containers, one for MinIO, one for MLflow, and one for a training pipeline run by DVC, and automate the whole process.
 
-First of all you need to start by forking and cloning the project.
-Now let's go through the different parts of this project.
+## Prerequisites
+
+* Chapters 1 to 4 of the MinIO module.
+
+* Docker and Docker Compose: writing a `Dockerfile` and a `docker-compose.yaml`.
+
+* The basics of MLflow: tracking server, experiment, run, logging of parameters, metrics and models.
+
+**You do not need to know DVC.** Everything related to DVC is provided in Step 3, ready to copy, and is not assessed. If you want to go further, the DVC module covers this tool in detail, but it is optional for this exam.
+
+**What is assessed:**
+
+* MinIO: server, credentials, persistence, automatic creation of the buckets, connection of the other services.
+
+* MLflow: tracking server whose artifacts are stored in MinIO, and tracking of the training.
+
+* Orchestration and automation with Docker Compose and the `makefile`.
+
+## Getting the project
+
+Start by forking this repository, then clone your fork.
+
+The files to complete are already there, empty or almost empty. These instructions are the same as those of the exam page in the MinIO module.
+
+Now, let's go through the different parts of this project together.
+
 
 ## Project Overview
 
 This project demonstrates the integration of several key tools in the MLOps ecosystem:
 
-*   **MinIO:** An open-source object storage server compatible with Amazon S3 cloud storage service. It will be used to store and manage data and model artifacts.
-*   **DVC (Data Version Control):** A tool for versioning data and machine learning models. It will be used to track changes to datasets and models, ensuring reproducibility.
-*   **MLflow:** An open-source platform for managing the machine learning lifecycle, including experimentation, reproducibility, deployment, and a central model registry.
-*   **Docker:** A platform for building, shipping, and running applications in containers. It will be used to containerize each of the services (MinIO, DVC, MLflow).
+* **MinIO**: An open source object storage server compatible with the Amazon S3 cloud storage service. It will be used to store and manage model data and artifacts.
+
+* **DVC**: A tool for versioning data and running pipelines. Here it runs the stages of the project and sends the data files to MinIO. Its configuration is provided.
+
+* **MLflow**: An open source platform for managing the machine learning lifecycle, including experimentation, reproducibility, deployment, and a centralized model registry.
+
+* **Docker**: A platform for building, delivering and running applications in containers. It will be used to containerize each of the services (MinIO, DVC, MLflow).
+
+
+## Goals
+
+* **Containerization**: Package MinIO, the DVC pipeline, and MLflow into separate Docker containers.
+
+* **Orchestration**: Manage the interaction between these containers.
+
+* **Automation**: Automate the setup and execution of the entire workflow.
+
+* **Data Management and Models**: Use MinIO to store data and model artifacts.
+
+* **ML Lifecycle Management**: Use MLflow to manage the machine learning lifecycle.
+
 
 ## Architecture
 
@@ -100,161 +141,233 @@ This project demonstrates the integration of several key tools in the MLOps ecos
 ├── requirements.txt
 ```
 
-## Objectives
-
-*   **Containerization:** Package MinIO, DVC, and MLflow into separate Docker containers.
-*   **Orchestration:** Manage the interaction between these containers.
-*   **Automation:** Automate the setup and execution of the entire workflow.
-*   **Data and Model Management:** Use MinIO for storing data and model artifacts.
-*   **Version Control:** Use DVC to track changes in data and models.
-*   **ML Lifecycle Management:** Use MLflow to manage the machine learning lifecycle.
 
 ## Project Structure
 
 The project will be structured to clearly separate the concerns of each service.
 
-*   **docker-compose.yml:** Defines the services (MinIO, DVC, MLflow) and their configurations.
-*   **makefile:** Defines the different commands your project will need to be built, run, etc.
-*   **MinIO folder:** Configuration and setup for the MinIO container.
-*   **DVC folder:** Configuration and setup for the DVC container.
-*   **MLflow folder:** Configuration and setup for the MLflow container.
+* **docker-compose.yaml**: Defines the services (MinIO, DVC Pipeline, MLflow) and their configurations.
 
-**Each folder will be attached to a Docker Container, meaning they'll all have their own Dockerfile, requirements.txt and every file they need to work properly!**
+* **makefile**: Defines the various commands needed for building, running, etc. of your project.
 
-# Instructions :
+In the Docker folder:
 
-## Step 1: Setting up the Containerized Architecture
+* **MinIO folder**: Configuration and setup for the MinIO container.
+
+* **Pipeline folder**: Configuration and setup for the pipeline container (provided in Step 3).
+
+* **MLflow folder**: Configuration and setup for the MLflow container.
+
+**Each folder will be attached to a Docker container, which means they will all have their own Dockerfile and the files they need to work properly!** The pipeline uses the `requirements.txt` at the root of the repository.
+
+
+# Instructions
+
+## Step 1: Setting up the containerized architecture
 
 This fundamental step involves establishing the basic structure of your project and defining the initial configurations for containerizing each service.
 
 **Instructions:**
 
-1.  **Project Structure:** Organize your workspace by creating the necessary directories and files for each component (MinIO, DVC, MLflow) as well as the main configuration files (`docker-compose.yml`, `Makefile`).
+1. **Project Structure:** Get to know the directories and files to complete for each component (MinIO, MLflow, pipeline) as well as the main configuration files (`docker-compose.yaml`, `makefile`).
 
-2.  **Defining Docker Services:** In `docker-compose.yml`, declare the services corresponding to MinIO, DVC, and MLflow. For each service, specify the source of the Docker image (using a local `Dockerfile` that you will create).
+2. **Definition of Docker Services:** In `docker-compose.yaml`, complete the `minio`, `mlflow` and `pipeline` services. Keep these names: they are the addresses used by the tests and by the pipeline. For each service, specify the source of the Docker image (using a local `Dockerfile`).
 
-3.  **Creating Initial Dockerfiles:** For each service (MinIO, DVC, MLflow), write a `Dockerfile`.
+3. **Creation of Initial Dockerfiles:** Write a `Dockerfile` for MinIO and one for MLflow. The one for the pipeline is provided in Step 3.
 
-    * Choose an appropriate base image for each tool (e.g., an official image for MinIO, a Python image for DVC and MLflow).
+    * For MinIO, use the `datascientest/minio:latest` image, as in the rest of the MinIO module. It already contains the `mc` client, so there is nothing to download. The `minio/minio` image is no longer available on Docker Hub, and the `mc` download links on `dl.min.io` no longer work. If you prefer to run `mc` in a separate container, reuse the `Dockerfile.minio-client` from chapter 2 of the module.
 
-    * Ensure that each `Dockerfile` includes the necessary instructions to install the main tool (MinIO, DVC, MLflow) and its specific dependencies (particularly those required for interaction with S3-compatible storage).
+    * For MLflow, use version 2.9.2, the one pinned in the `requirements.txt` of the pipeline. The `ghcr.io/mlflow/mlflow:v2.9.2` image works, in the same way as in chapter 4 of the module. If you start from a Python image instead, also install `"sqlalchemy<2.1"`, otherwise the server does not start.
 
-    * Expose the necessary ports for services that provide an interface (MinIO UI/API, MLflow UI).
+    * Ensure that each `Dockerfile` includes the necessary instructions for installing the specific dependencies of the tool (including those required for interacting with S3-compatible storage).
 
-    * Define an entry point or a default command for each container.
+    * Expose necessary ports for services that provide an interface (MinIO UI/API, MLflow UI).
 
-4.  **Managing Python Dependencies:** Identify and list the Python dependencies required for the DVC and MLflow services in separate `requirements.txt` files, which will be used during the build process of the corresponding Docker images.
+    * Set a default entry point and/or command for each container.
 
-**Step Objective:** To have a clear project structure and functional `Dockerfile`s allowing you to build Docker images for each service, thus laying the groundwork for orchestration.
+4. **Python Dependency Management:** List the Python dependencies required by the MLflow service in `docker/mlflow/requirements.txt`, which will be used when building its image.
 
-
-## Step 2: Configuring and Automating MinIO
-
-This step focuses on getting your MinIO instance up and running and automating the creation of the storage resources needed by the other services.
-
-**Instructions:**
-
-1.  **MinIO Service Configuration in `docker-compose.yml`:**
-
-    * Define the access credentials (root user and password) for your MinIO instance using environment variables.
-
-    * Map the relevant ports of the MinIO container to your local machine to access the S3 API and the web user interface.
-
-    * Configure a persistent volume to ensure that the data stored in MinIO survives the container's lifecycle.
-
-2.  **Automating Bucket Creation:** Implement a mechanism to ensure that the storage buckets required by DVC and MLflow are created automatically when the MinIO container starts (or immediately after).
-
-    * This typically involves creating a script that uses a MinIO client (like `mc`) to interact with the running MinIO instance.
-
-    * Integrate the execution of this script into the MinIO container's startup process, ensuring it runs after the MinIO server is accessible.
+**Goal of the step:** Have a clear project structure and functional `Dockerfile`s to build the MinIO and MLflow images, thus laying the foundations for orchestration.
 
 
-## Step 3: Configuring and Testing DVC
+## Step 2: MinIO Configuration and Automation
 
-This step aims to configure DVC to use your MinIO instance as remote storage for data and models, and to validate this configuration by running a simple pipeline.
+This step focuses on provisioning your MinIO instance and automating the creation of storage resources needed by other services.
 
 **Instructions:**
 
-1.  **DVC Service Configuration in `docker-compose.yml`:**
+1. **Configuration of the MinIO Service in `docker-compose.yaml`:**
 
-    * Define a dependency so that the DVC container starts after the MinIO container.
+    * Set access credentials (root user and password) for your MinIO instance via environment variables. The tests connect with the user `minioadmin` and the password `minioadmin`, so use these values here. In a real project, choose your own credentials and never publish them.
 
-    * Mount your local project's working directory (this repo) inside the DVC container.
+    * Map relevant ports from the MinIO container to your local machine to access the S3 API and web UI.
 
-    * Configure the necessary environment variables for DVC (and the underlying S3 library) to authenticate and connect to your MinIO instance.
+    * Configure a persistent volume to ensure that data stored in MinIO survives the container lifecycle.
 
-    * Define the DVC container's startup command to initialize a DVC project and configure the remote storage pointing to the appropriate MinIO bucket.
-  
-    * Run the already existing pipeline and make sure everything is working as expected and that DVC uses your MinIO buckets as storage for large files.
+2. **Automation of Bucket Creation:** Set up a mechanism so that the storage buckets required by DVC and MLflow are created automatically when the MinIO container starts (or immediately after).
 
-**Step Objective:** To have a functional DVC service configured to use MinIO as remote storage, capable of versioning files and executing a test pipeline, with artifacts stored persistently in MinIO.
+    * This usually involves creating a script (`init_minio.sh`) that uses a MinIO client (like `mc`) to interact with the running MinIO instance.
+
+    * Integrate the execution of this script into the MinIO container startup process, ensuring that it runs after the MinIO server is accessible.
+
+    * In order to align with the tests performed, your buckets must be named `dvc-storage` for the dvc pipeline storage bucket and `mlflow-artifacts` for the mlflow artifacts storage.
+
+## Step 3: Connecting the DVC Pipeline to MinIO (DVC files provided)
+
+The repository contains a small Machine Learning pipeline that is already written. It is run by DVC. You do not need to know DVC: its two files are given below, and your work is to connect them to your MinIO instance.
+
+**What DVC does here:**
+
+* `dvc repro` runs, in order, the stages described in `dvc.yaml`: data ingestion, validation, transformation, model training, then evaluation.
+
+* `dvc push` sends the data files produced by these stages to a remote storage, called a *remote*. Since MinIO is compatible with the S3 API, the remote is simply the address of a bucket (`s3://dvc-storage`) plus the URL of your MinIO server. DVC names each file after its MD5 hash, which is why you will see a `files/md5/` folder in the bucket instead of the original file names.
+
+**Files provided, to copy as they are:**
+
+1. `docker/pipeline/Dockerfile`
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir uv && uv pip install --system --no-cache -r requirements.txt
+
+COPY . .
+
+ENV GIT_PYTHON_REFRESH=quiet
+
+CMD ["sh", "docker/pipeline/init_dvc.sh"]
+```
+
+2. `docker/pipeline/init_dvc.sh`
+
+```sh
+#!/bin/sh
+set -e
+
+# 1. Create the DVC project inside the container (no Git repository needed)
+dvc init --quiet --no-scm --force
+
+# 2. Use the MinIO bucket dvc-storage as the DVC remote
+dvc remote add --force --default minio_storage s3://dvc-storage
+dvc remote modify minio_storage endpointurl "$MINIO_ENDPOINT_URL"
+
+# 3. Run the stages described in dvc.yaml (all of them, or only up to the stage given as argument)
+dvc repro --force "$@"
+
+# 4. Send the versioned files to MinIO
+dvc push --with-deps "$@"
+```
+
+The script expects these three environment variables:
+
+| Variable | Expected content |
+| --- | --- |
+| `MINIO_ENDPOINT_URL` | URL of the S3 API of your MinIO server, as seen from another container |
+| `AWS_ACCESS_KEY_ID` | Your MinIO user |
+| `AWS_SECRET_ACCESS_KEY` | Your MinIO password |
+
+**Instructions:**
+
+1. **Configuring the `pipeline` service in `docker-compose.yaml`:**
+
+    * Build the image from the Dockerfile above. It copies the whole project, so the build context must be the root of the repository.
+
+    * Give the container the three variables of the table, with the values that match your MinIO service.
+
+    * Set a dependency on the MinIO service. `dvc push` fails if the `dvc-storage` bucket does not exist yet, so the pipeline must start only once the buckets are ready.
+
+2. **Checking the connection:** the training and evaluation stages need MLflow, which you will set up in Step 4. For now, run only the data stages:
+
+```bash
+docker-compose build pipeline
+docker-compose run --rm pipeline sh docker/pipeline/init_dvc.sh data_transformation
+```
+
+The last line must be `6 files pushed`, and the `dvc-storage` bucket must contain a `files/md5/` folder in the MinIO console. If you run the command again, DVC displays `Everything is up to date.` because the files are already in the bucket.
+
+**Step Goal:** Have a `pipeline` service that reaches MinIO with the right address and credentials, and stores its data persistently in the `dvc-storage` bucket.
 
 
-## Step 4: Integrating MLflow for Experiment Tracking
+## Step 4: MLflow integration for experiment tracking
 
 This step involves configuring MLflow to use MinIO as storage for experiment artifacts and integrating MLflow tracking into a training script.
 
 **Instructions:**
 
-1.  **MLflow Service Configuration in `docker-compose.yml`:**
+1. **Configuration of the MLflow Service in `docker-compose.yaml`:**
 
-    * Define a dependency so that the MLflow container starts after the MinIO container.
+    * Set a dependency so that the MLflow container starts after the MinIO container.
 
-    * Map the MLflow user interface port to your local machine.
+    * Map the relevant port from the MLflow container to your local machine to access the web UI.
 
-    * Configure the necessary environment variables for MLflow to authenticate and connect to your MinIO instance for artifact storage.
+    * Configure the necessary environment variables so that MLflow can authenticate and connect to your MinIO instance for storing artifacts.
 
-    * Define the MLflow container's startup command to launch the MLflow tracking server, specifying the location of the tracking database (backend store) and the artifact root path, which should point to the appropriate MinIO bucket.
+    * Set the MLflow container start command to launch the MLflow tracking server, specifying the location of the tracking database and the artifact path, which should point to the appropriate MinIO bucket.
 
-    * Mount your local project's working directory (containing your training script) inside the MLflow container.
+2. **Connecting the pipeline to MLflow:**
 
-2.  **Integrating MLflow Tracking into a Training Script:**
+    * Complete the environment of the `pipeline` service. Its scripts find the tracking server through the `MLFLOW_TRACKING_URI` variable.
 
-    * Use the already existing DVC pipeline and integrate MLflow tracking to it.
+    * The artifacts do not go through the MLflow server: the pipeline container writes them directly to MinIO. Use chapter 4 of the module to find which variable it is missing.
 
-    * Use the MLflow APIs to start an experiment run.
+    * Make sure the pipeline starts only once the MLflow server is ready.
 
-    * Within this run, log the hyperparameters used for training.
+3. **Integration of MLflow Tracking into the Training Script:**
 
-    * Log the performance metrics obtained by the model (e.g., accuracy, losses).
+    * Complete `src/pipeline/models_module_def/model_trainer.py`, where the comments `Your code here` are. The evaluation script (`model_evaluation.py`) already logs its own run in the `Default` experiment: keep it as it is.
+
+    * Save the hyperparameters used for training for each run.
+
+    * Log the performance metrics obtained by the model (RMSE, MAE, R2).
 
     * Save and log the trained model as an MLflow artifact.
 
-**Step Objective:** To have a functional MLflow service that tracks experiments, logs metadata and artifacts to MinIO, integrated in the DVC pipeline.
+    * Run the whole pipeline (`docker-compose run --rm --build pipeline`), then check in the MLflow interface that the `Wine Quality Prediction` experiment contains a run with its parameters, its metrics and its model.
+
+**Step Goal:** Have a working MLflow service that tracks experiments, logs metadata and artifacts in MinIO, integrated into the pipeline.
 
 
-## Final Step: Complete Orchestration and Automation
+## Final Step: Orchestration and Full Automation
 
-Once each service is configured and interacts correctly with MinIO, the final objective is to orchestrate the entire pipeline and automate its execution.
+Once each service is configured and interacting correctly with MinIO, the end goal is to orchestrate everything and automate its execution.
 
 **Instructions:**
 
-1.  **Inter-service Dependencies:** Refine the dependencies between services in `docker-compose.yml` to ensure they start in the correct order.
+1. **Cross-Service Dependencies:** Refine the dependencies between services in the `docker-compose.yaml` to ensure they start in the correct order.
 
-2.  **Workflow Automation:** Use the `Makefile` to define high-level commands (e.g., `make pipeline`) that will orchestrate the execution of the entire MLOps chain: start the services, execute the DVC pipeline (if necessary to prepare data/models), run the training script, etc.
+2. **Workflow Automation:** Use the `makefile` to define high-level commands (e.g. `make pipeline`) that will orchestrate the execution of the entire MLOps chain: build the images, start the services and run the pipeline.
 
-3.  **Cleanup:** Add commands to the `Makefile` to stop and remove Docker containers and volumes.
+3. **Cleanup:** Add commands to the `makefile` to stop and delete Docker containers and volumes.
 
-**Step Objective:** To have a fully functional and automated MLOps ecosystem, where a single command triggers the execution of the entire pipeline, with data, models, and metadata managed by DVC, MinIO, and MLflow.
+**Step Goal:** Have a fully functional and automated MLOps ecosystem, where a single command call triggers the execution of the entire pipeline, with the data and models stored in MinIO and the experiments tracked by MLflow.
 
+
+**We expect a .zip (or .tar) file from you containing the same elements as the previously cloned Git repository, thus keeping the same structure, but with the different steps completed. We should then be able to observe, through the interfaces of the different services (MLflow and MinIO), their proper functioning, in particular the storage of the relevant files (data, model artifacts, etc.) with Minio.**
 
 ## Tests
 
-To test your project, you can use the given Tests container. This will run the following pytest tests : 
+**Your project must also pass the 4 pytest tests accessible via the tests container using the following command:**
 
-*  **Are the 'dvc-storage' and 'mlflow-artifacts' buckets created with MinIO ?**
-
-*  **Are the ML experiments done within the app tracked with mlflow ?**
-
-*  **Is the 'dcv-storage' bucket filled with content ?**
-
-*  **Are the mlflow artifacts stored in the 'mlflow-artifacts' bucket?**
-
-using
 ```
 make tests
 ```
 
-Also make sure to check if everything follows the subject using the UI of the different services.
+Run the pipeline before the tests, and leave MinIO and MLflow running.
 
-Good luck with your exam!
+*The tests performed are as follows:*
+
+1. *Do the `dvc-storage` and `mlflow-artifacts` buckets exist?*
+
+2. *Does MLflow contain at least one experiment?*
+
+3. *Does the `dvc-storage` bucket contain the files sent by the pipeline (`files/md5/`)?*
+
+4. *Does the `mlflow-artifacts` bucket contain the artifacts of the evaluation run (`0/`)?*
+
+**These tests do not check everything.** In particular, they pass even if you have not added the MLflow tracking of the training. Before submitting, also check yourself the persistence of the data, the run of the `Wine Quality Prediction` experiment and your `makefile` commands.
+
+
+**Good luck!**
